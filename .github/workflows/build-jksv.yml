@@ -35,9 +35,9 @@ jobs:
           docker run --rm -e LIBOUNCE_URL="$LIBOUNCE_URL" -v "$PWD":/work -w /work ounce-devkit:latest bash -lc '
             set -euo pipefail
             git clone --depth 1 "$LIBOUNCE_URL" /tmp/libounce-src
-            make -C /tmp/libounce-src -j"$(nproc)" SWITCH2=1 lib/libounce_core.a
+            make -C /tmp/libounce-src/nx -j"$(nproc)" SWITCH2=1 lib/libounce_core.a
             cp -a /opt/devkitpro/libounce /tmp/libounce
-            cp /tmp/libounce-src/lib/libounce_core.a /tmp/libounce/lib/libounce_core.a
+            cp /tmp/libounce-src/nx/lib/libounce_core.a /tmp/libounce/lib/libounce_core.a
             make -j"$(nproc)" ENABLE_CURL=0 ENABLE_REMOTE=0 BUILD=build-ns2-1.0.2 LIBNX=/tmp/libounce
           '
 

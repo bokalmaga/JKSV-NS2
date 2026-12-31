@@ -24,11 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
-            https://api.https://github.com \
-            | python -c 'import sys,json; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".pkg.tar.zst")))')
-          echo "Using $url"
-          curl -fsSL -o /tmp/libounce.pkg.tar.zst "$url"
+          gh release download -R ouncebrew/libounce -p "*.pkg.tar.zst" -O /tmp/libounce.pkg.tar.zst
           dkp-pacman -U --noconfirm /tmp/libounce.pkg.tar.zst
 
       - name: Build

@@ -5,7 +5,7 @@ on:
   push:
 
 env:
-  DEVKIT_COMMIT: 707bcc9f2ce4042bd34eff83b6d3f7eb2670aa2b
+  DEVKIT_COMMIT: 707bcc9f2ce4042bd34eff03b6d3f7eb2670aa2b
 
 jobs:
   build:

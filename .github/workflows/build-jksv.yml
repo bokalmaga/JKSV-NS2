@@ -1,0 +1,41 @@
+name: Build JKSV-NS2 (latest libounce)
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools and portlibs
+        run: |
+          apt-get update
+          apt-get install -y python3 python-is-python3 curl
+          dkp-pacman -Syu --noconfirm
+          dkp-pacman -S --needed --noconfirm switch-sdl2 switch-sdl2_image \
+            switch-freetype switch-harfbuzz switch-libjson-c switch-libwebp \
+            switch-libpng switch-libjpeg-turbo switch-bzip2 switch-zlib
+
+      - name: Install latest libounce
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            https://github.com \
+            | python -c 'import sys,json; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".pkg.tar.zst")))')
+          echo "Using $url"
+          curl -fsSL -o /tmp/libounce.pkg.tar.zst "$url"
+          dkp-pacman -U --noconfirm /tmp/libounce.pkg.tar.zst
+
+      - name: Build
+        run: make -j"$(nproc)" ENABLE_CURL=0 ENABLE_REMOTE=0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JKSV-NS2
+          path: JKSV-NS2.nro
+          if-no-files-found: error
